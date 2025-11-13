@@ -1,0 +1,715 @@
+
+Question1:
+-----------
+
+Case Study Question: Intergalactic Transport System
+-------------------------------------------------------
+You are designing a space transportation management system for an intergalactic travel company. The system manages different types of spacecraft, pilots, and missions. You must design a class hierarchy that enforces certain behaviors, allows customization, and restricts unsafe overrides.
+
+Hierarchy & Requirements
+---------------------------
+
+Abstract Base Class: Spacecraft
+
+Must have an abstract method launch() to define how the spacecraft starts its mission.
+
+Must have a concrete method land() that prints a default landing message.
+
+Must include a fuelLevel property.
+
+Subclass: CargoShip
+
+Inherits from Spacecraft.
+
+Implements the launch() method with custom behavior.
+
+Can optionally override land() to display a specialized landing sequence.
+
+Subclass: PassengerShip
+
+Inherits from Spacecraft.
+
+Implements launch() for passenger missions.
+
+Final override of land() so it cannot be modified further.
+
+Final Class: LuxuryCruiser
+
+Inherits from PassengerShip.
+
+Adds a playEntertainment() method.
+
+Cannot be subclassed further.
+
+Optional Trait: Autopilot
+
+Can be mixed into any spacecraft.
+
+Contains a default method autoNavigate() that can be overridden if needed.
+
+Tasks
+
+Design the full class hierarchy with appropriate use of:
+
+abstract for base classes and methods
+
+override for modifying behavior
+
+final for restricting modification
+
+Demonstrate:
+--------------
+
+Creating instances of CargoShip, PassengerShip, and LuxuryCruiser.
+
+Calling launch(), land(), and autoNavigate() methods.
+
+How final prevents further overriding or subclassing.
+
+
+Question2:
+------------
+
+Case Study: Smart Home Automation System
+
+You are tasked with designing a smart home automation system to manage devices, sensors, and user interactions. This case study focuses on trait composition, multiple inheritance, abstract vs concrete methods, and method resolution order in Scala.
+
+1. Requirements & Hierarchy
+Trait 1: Device
+---------------
+
+Represents any smart device.
+
+Abstract methods:
+
+turnOn()
+
+turnOff()
+
+Concrete method:
+
+status() → prints "Device is operational"
+
+Trait 2: Connectivity
+----------------------
+Represents network connectivity capabilities.
+
+Concrete methods:
+
+connect() → prints "Device connected to network"
+
+disconnect() → prints "Device disconnected"
+
+Trait 3: EnergySaver
+
+Represents energy-saving features.
+
+Concrete methods:
+
+activateEnergySaver() → prints "Energy saver mode activated"
+
+turnOff() → prints "Device powered down to save energy" (overrides Device.turnOff())
+
+Class 1: SmartLight
+-------------------
+
+Extends Device and mixes in Connectivity and EnergySaver.
+
+Implements abstract turnOn() with custom behavior.
+
+Demonstrates trait method resolution order for turnOff().
+
+Class 2: SmartThermostat
+-----------------------
+
+Extends Device and mixes in only Connectivity.
+
+Implements turnOn() and turnOff() with custom behavior.
+
+Optional Trait: VoiceControl
+-------------------------
+
+Adds voice activation features.
+
+Defines turnOn() and turnOff().
+
+Mixing this into SmartLight will illustrate method resolution order conflicts.
+
+2. Implementation Instructions
+--------------------------------- 
+
+Define Traits
+-------------
+
+Use the trait keyword.
+
+Include both abstract and concrete methods.
+
+Implement Classes
+------------------
+
+Use extends for the base trait/class and with for additional traits.
+
+Implement all abstract methods.
+
+Demonstrate Behavior
+--------------------
+
+Create instances of SmartLight and SmartThermostat.
+
+Call the methods: turnOn(), turnOff(), status(), connect(), activateEnergySaver().
+
+Observe which turnOff() method is invoked to understand method resolution order.
+
+Optional Challenge
+-------------------
+
+Mix VoiceControl into SmartLight.
+
+Observe how Scala resolves multiple traits with the same method signature.
+
+3. Scala Skeleton
+------------------
+// Trait representing a generic smart device
+trait Device {
+  def turnOn(): Unit           // abstract
+  def turnOff(): Unit          // abstract
+  def status(): Unit = println("Device is operational")  // concrete
+}
+
+// Trait representing connectivity
+trait Connectivity {
+  def connect(): Unit = println("Device connected to network")
+  def disconnect(): Unit = println("Device disconnected")
+}
+
+// Trait representing energy-saving features
+trait EnergySaver {
+  def activateEnergySaver(): Unit = println("Energy saver mode activated")
+  def turnOff(): Unit = println("Device powered down to save energy") // overrides Device.turnOff
+}
+
+// Class representing a smart light
+class SmartLight extends Device with Connectivity with EnergySaver {
+  override def turnOn(): Unit = println("SmartLight turned on")
+  // turnOff() comes from EnergySaver
+}
+
+// Class representing a smart thermostat
+class SmartThermostat extends Device with Connectivity {
+  override def turnOn(): Unit = println("SmartThermostat turned on")
+  override def turnOff(): Unit = println("SmartThermostat turned off")
+}
+
+// Optional: Trait for voice control
+trait VoiceControl {
+  def turnOn(): Unit = println("Voice command: Turn on device")
+  def turnOff(): Unit = println("Voice command: Turn off device")
+}
+
+// Test the classes and trait composition
+object SmartHomeTest extends App {
+  val light = new SmartLight
+  light.turnOn()               // SmartLight turned on
+  light.turnOff()              // Device powered down to save energy (from EnergySaver)
+  light.status()               // Device is operational
+  light.connect()              // Device connected to network
+  light.activateEnergySaver()  // Energy saver mode activated
+
+  println("-----")
+
+  val thermostat = new SmartThermostat
+  thermostat.turnOn()          // SmartThermostat turned on
+  thermostat.turnOff()         // SmartThermostat turned off
+  thermostat.status()          // Device is operational
+  thermostat.connect()         // Device connected to network
+
+  println("-----")
+
+  // Optional: Mixing VoiceControl into SmartLight
+  val voiceLight = new SmartLight with VoiceControl
+  voiceLight.turnOn()          // Voice command: Turn on device
+  voiceLight.turnOff()         // Voice command: Turn off device
+}
+
+
+Question 3
+------------
+
+
+Personalized Robot Assistant System
+
+You are designing a personalized robot assistant system where robots can have different abilities (speech, movement, energy-saving), and these abilities can be composed at the time of object creation. This demonstrates trait composition, per-instance customization, and method resolution order in Scala.
+
+1. Requirements & Traits
+Trait 1: Robot
+
+Represents a generic robot.
+
+Abstract methods:
+
+start() → powers up the robot
+
+shutdown() → powers down the robot
+
+Concrete method:
+
+status() → prints "Robot is operational"
+
+Trait 2: SpeechModule
+
+Adds speech capabilities to robots.
+
+Concrete method:
+
+speak(message: String) → prints "Robot says: $message"
+
+Trait 3: MovementModule
+
+Adds movement capabilities.
+
+Concrete methods:
+
+moveForward() → prints "Moving forward"
+
+moveBackward() → prints "Moving backward"
+
+Trait 4: EnergySaver
+
+Adds energy-saving behavior.
+
+Concrete methods:
+
+activateEnergySaver() → prints "Energy saver mode activated"
+
+shutdown() → prints "Robot shutting down to save energy" (overrides Robot.shutdown()))
+
+2. Implementation Instructions
+
+Define all traits with a mix of abstract and concrete methods.
+
+Define a base class BasicRobot that extends Robot and implements start() and shutdown() minimally.
+
+Create customized robots by mixing in traits at the point of object creation, using Scala’s anonymous class pattern:
+
+val myRobot = new BasicRobot with SpeechModule with MovementModule
+
+
+Demonstrate per-instance behavior:
+
+Call start(), shutdown(), status(), speak(), moveForward(), activateEnergySaver().
+
+Observe method resolution order for shutdown() if multiple traits define it.
+
+Optional Challenge:
+
+Create another robot instance mixing EnergySaver before MovementModule and observe how shutdown() resolution changes.
+
+3. Scala Skeleton
+// Base trait for any robot
+trait Robot {
+  def start(): Unit
+  def shutdown(): Unit
+  def status(): Unit = println("Robot is operational")
+}
+
+// Trait for speech capabilities
+trait SpeechModule {
+  def speak(message: String): Unit = println(s"Robot says: $message")
+}
+
+// Trait for movement capabilities
+trait MovementModule {
+  def moveForward(): Unit = println("Moving forward")
+  def moveBackward(): Unit = println("Moving backward")
+}
+
+// Trait for energy-saving behavior
+trait EnergySaver {
+  def activateEnergySaver(): Unit = println("Energy saver mode activated")
+  def shutdown(): Unit = println("Robot shutting down to save energy") // overrides Robot.shutdown
+}
+
+// Base class
+class BasicRobot extends Robot {
+  override def start(): Unit = println("BasicRobot starting up")
+  override def shutdown(): Unit = println("BasicRobot shutting down")
+}
+
+// Object creation with trait composition
+object RobotTest extends App {
+
+  // Robot with speech and movement capabilities
+  val robot1 = new BasicRobot with SpeechModule with MovementModule
+  robot1.start()             // BasicRobot starting up
+  robot1.status()            // Robot is operational
+  robot1.speak("Hello!")     // Robot says: Hello!
+  robot1.moveForward()       // Moving forward
+  robot1.shutdown()          // BasicRobot shutting down
+
+  println("-----")
+
+  // Robot with energy saver and movement capabilities
+  val robot2 = new BasicRobot with EnergySaver with MovementModule
+  robot2.start()             // BasicRobot starting up
+  robot2.moveBackward()      // Moving backward
+  robot2.activateEnergySaver() // Energy saver mode activated
+  robot2.shutdown()          // Robot shutting down to save energy (from EnergySaver)
+}
+
+Question 4
+------------
+Design an intergalactic drone fleet system where drones have modular capabilities. Demonstrate trait composition, method resolution, and linearization using per-instance trait mixing.
+
+1. Traits & Responsibilities
+
+Drone (Base Trait)
+
+Abstract methods: activate(), deactivate()
+
+Concrete method: status() → prints drone status
+
+NavigationModule
+
+Concrete methods: flyTo(destination: String)
+
+Optional override: deactivate() → prints "Navigation systems shutting down"
+
+DefenseModule
+
+Concrete methods: activateShields()
+
+Optional override: deactivate() → prints "Defense systems deactivated"
+
+CommunicationModule
+
+Concrete methods: sendMessage(msg: String)
+
+Optional override: deactivate() → prints "Communication module shutting down"
+
+2. Base Class
+
+BasicDrone extends Drone
+
+Implements minimal behavior for activate() and deactivate().
+
+Can be combined with any module traits at object creation.
+
+3. Implementation Instructions
+
+Define traits with abstract and concrete methods.
+
+Define base class BasicDrone implementing abstract methods.
+
+Compose drones per-instance using with during object creation:
+
+val drone = new BasicDrone with NavigationModule with DefenseModule
+
+
+Test behavior for each drone instance:
+
+Call activate(), deactivate(), status().
+
+Call module-specific methods like flyTo(), activateShields(), sendMessage().
+
+Observe method resolution order:
+
+For deactivate(), the last trait in linearization determines the invoked method.
+
+4. Optional Challenges
+
+Mix all three modules (NavigationModule, DefenseModule, CommunicationModule) in different orders.
+
+Predict which deactivate() is executed based on trait order.
+
+Experiment by creating multiple drone instances with different module combinations.
+
+Question 5
+------------
+Case Study: Smart Library Management System
+Objective
+
+Design a smart library management system that demonstrates:
+
+package for modular code organization
+
+sealed for a restricted hierarchy of library items
+
+implicit for default behaviors and conversions
+
+1. Requirements & Packages
+
+Package library.items
+
+Define a sealed trait ItemType
+
+Subclasses: Book, Magazine, DVD
+
+Each subclass should have a title property
+
+Package library.users
+
+Define a Member class with a borrowItem(item: ItemType) method
+
+Package library.operations
+
+Define utility methods:
+
+borrow(item: ItemType)(implicit member: Member)
+
+itemDescription(item: ItemType) using pattern matching
+
+Provide implicit conversion from String to Book
+
+Provide an implicit default Member
+
+2. Instructions for Implementation
+
+Create the packages as described above.
+
+Implement the sealed trait ItemType and its subclasses.
+
+Implement the Member class with a borrowing method.
+
+Implement operations in a separate package:
+
+Borrow items using an implicit Member
+
+Describe items using pattern matching
+
+Implement implicit conversion from String to Book.
+
+Implement a default implicit Member to allow borrowing without passing a Member explicitly.
+
+3. Main Program (Sample Code)
+package main
+
+import library.items._
+import library.users._
+import library.operations._
+
+object LibraryMain extends App {
+
+  // Explicit member
+  val alice = new Member("Alice")
+  val book1: Book = Book("Scala Programming")
+  borrow(book1)(alice)          // Alice borrows 'Scala Programming'
+
+  // Using implicit default member
+  val dvd1: DVD = DVD("Inception")
+  borrow(dvd1)                  // Default Member borrows 'Inception'
+
+  // Using implicit conversion from String to Book
+  borrow("Harry Potter")        // Default Member borrows 'Harry Potter'
+
+  // Demonstrate sealed trait pattern matching
+  val items: List[ItemType] = List(Book("FP in Scala"), Magazine("Science Today"), DVD("Matrix"))
+  items.foreach(itemDescription)
+}
+
+Question 6
+-----------
+
+Case Study: Smart Traffic Management System
+Objective
+
+Design a smart traffic management system using Scala and MySQL JDBC to explore:
+
+Connecting Scala to MySQL
+
+Executing SQL queries from Scala
+
+Performing CRUD operations
+
+Handling transactions and exceptions
+
+Working with JDBC result sets
+
+Scenario
+
+You are developing a city traffic control system that monitors vehicles, traffic signals, and traffic violations. The system should store and retrieve information about:
+
+Vehicles – vehicle ID, license plate, type (car, bike, truck), owner
+
+TrafficSignals – signal ID, location, status (green, yellow, red)
+
+Violations – violation ID, vehicle ID, signal ID, timestamp, type (speeding, signal jump)
+
+The goal is to implement the system in Scala using JDBC, allowing queries and updates to this data.
+
+1. Database Setup
+Instructions
+
+Create a MySQL database, e.g., traffic_db.
+
+Create the following tables:
+
+CREATE TABLE Vehicles (
+    vehicle_id INT PRIMARY KEY AUTO_INCREMENT,
+    license_plate VARCHAR(20),
+    vehicle_type VARCHAR(20),
+    owner_name VARCHAR(100)
+);
+
+CREATE TABLE TrafficSignals (
+    signal_id INT PRIMARY KEY AUTO_INCREMENT,
+    location VARCHAR(100),
+    status VARCHAR(10)
+);
+
+CREATE TABLE Violations (
+    violation_id INT PRIMARY KEY AUTO_INCREMENT,
+    vehicle_id INT,
+    signal_id INT,
+    violation_type VARCHAR(50),
+    timestamp DATETIME,
+    FOREIGN KEY (vehicle_id) REFERENCES Vehicles(vehicle_id),
+    FOREIGN KEY (signal_id) REFERENCES TrafficSignals(signal_id)
+);
+
+2. Scala JDBC Implementation Instructions
+
+Setup JDBC Driver
+
+Include MySQL JDBC driver in the Scala project (mysql-connector-java).
+
+Database Connection
+
+Create a DatabaseConnection object to connect using JDBC URL, username, and password.
+
+Handle exceptions properly.
+
+CRUD Operations
+
+Create: Insert new vehicles, traffic signals, or violations.
+
+Read: Query vehicles, signals, and violation records.
+
+Update: Update traffic signal status (e.g., change from red to green).
+
+Delete: Remove a vehicle or a violation record.
+
+Violation Recording
+
+Insert a violation when a vehicle breaks traffic rules.
+
+Optionally, check if the vehicle exists before inserting.
+
+Use Prepared Statements
+
+Use PreparedStatement to prevent SQL injection.
+
+3. Main Program Instructions
+
+Create a Scala object TrafficMain with a menu-driven interface:
+
+Menu options (example pseudocode):
+
+println("1. Add Vehicle")
+println("2. Add Traffic Signal")
+println("3. Record Violation")
+println("4. Update Signal Status")
+println("5. View Vehicles")
+println("6. View Traffic Signals")
+println("7. View Violations")
+println("8. Exit")
+
+val choice = scala.io.StdIn.readInt()
+choice match {
+  case 1 => addVehicle()       // JDBC insert into Vehicles
+  case 2 => addTrafficSignal() // JDBC insert into TrafficSignals
+  case 3 => recordViolation()  // JDBC insert into Violations
+  case 4 => updateSignalStatus() // JDBC update TrafficSignals
+  case 5 => viewVehicles()     // JDBC select from Vehicles
+  case 6 => viewSignals()      // JDBC select from TrafficSignals
+  case 7 => viewViolations()   // JDBC select from Violations
+  case 8 => sys.exit()
+}
+
+Question 7
+------------
+
+Case Study: File Download Progress Simulator
+Objective
+
+Simulate multiple file downloads running in parallel, showing progress percentage updates for each file.
+
+Practice creating multiple threads in Scala.
+
+Run tasks concurrently.
+
+Visualize download progress independently for each file.
+
+No inter-thread communication is required.
+
+Scenario
+
+You are building a download manager simulator. Each file download runs on its own thread.
+
+Each thread updates the download percentage from 0% to 100% in increments (e.g., every 10%).
+
+Multiple files download simultaneously, showing progress independently.
+
+Instructions
+
+Define a DownloadTask class:
+
+Accept a fileName and a downloadSpeed (time per 10% increment).
+
+In run(), loop from 10% to 100%, sleeping for downloadSpeed each iteration.
+
+Print progress messages:
+
+<fileName>: <percentage>% downloaded
+
+
+Print a completion message:
+
+<fileName> download completed!
+
+
+Create multiple DownloadTask threads with different download speeds.
+
+Start all threads and observe concurrent download progress.
+
+Note: Progress messages may interleave due to parallel execution.
+
+Optional Extension: Try adding more files with varying speeds and observe how faster downloads finish before slower ones.
+
+Sample Output
+
+Actual output may vary due to concurrency.
+
+FileC.pdf: 10% downloaded
+FileB.mp4: 10% downloaded
+FileA.zip: 10% downloaded
+FileC.pdf: 20% downloaded
+FileB.mp4: 20% downloaded
+FileC.pdf: 30% downloaded
+FileA.zip: 20% downloaded
+FileB.mp4: 30% downloaded
+FileC.pdf: 40% downloaded
+FileB.mp4: 40% downloaded
+FileA.zip: 30% downloaded
+FileC.pdf: 50% downloaded
+FileB.mp4: 50% downloaded
+FileC.pdf: 60% downloaded
+FileA.zip: 40% downloaded
+FileB.mp4: 60% downloaded
+FileC.pdf: 70% downloaded
+FileB.mp4: 70% downloaded
+FileA.zip: 50% downloaded
+FileC.pdf: 80% downloaded
+FileB.mp4: 80% downloaded
+FileA.zip: 60% downloaded
+FileC.pdf: 90% downloaded
+FileB.mp4: 90% downloaded
+FileA.zip: 70% downloaded
+FileC.pdf: 100% downloaded
+FileC.pdf download completed!
+FileB.mp4: 100% downloaded
+FileB.mp4 download completed!
+FileA.zip: 80% downloaded
+FileA.zip: 90% downloaded
+FileA.zip: 100% downloaded
+FileA.zip download completed!
